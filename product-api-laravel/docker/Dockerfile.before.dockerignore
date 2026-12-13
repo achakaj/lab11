@@ -1,0 +1,3 @@
+# version "avant" : on exclut seulement le strict minimum
+vendor
+.env

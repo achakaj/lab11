@@ -1,0 +1,32 @@
+# Nginx devant PHP-FPM : fastcgi_pass (et pas proxy_pass, FPM ne parle pas HTTP)
+server {
+    listen 80;
+    server_name _;
+    root /var/www/public;
+    index index.php;
+
+    charset utf-8;
+    client_max_body_size 2m;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location = /favicon.ico { access_log off; log_not_found off; }
+    location = /robots.txt  { access_log off; log_not_found off; }
+
+    location ~ \.php$ {
+        fastcgi_pass ${PHP_FPM_HOST}:9000;
+        fastcgi_index index.php;
+        include fastcgi_params;
+        # chemin du script cote conteneur PHP-FPM (meme arborescence /var/www)
+        fastcgi_param SCRIPT_FILENAME /var/www/public$fastcgi_script_name;
+        fastcgi_param DOCUMENT_ROOT /var/www/public;
+        fastcgi_hide_header X-Powered-By;
+    }
+
+    # pas d'acces aux fichiers caches (.env, .git...)
+    location ~ /\.(?!well-known).* {
+        deny all;
+    }
+}

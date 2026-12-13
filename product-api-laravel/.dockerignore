@@ -1,0 +1,26 @@
+# ce qui ne doit jamais entrer dans l'image
+.git
+.gitignore
+.gitattributes
+.editorconfig
+.env
+.env.*
+!.env.example
+vendor
+node_modules
+tests
+phpunit.xml
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/api-docs/*
+bootstrap/cache/*.php
+Dockerfile
+.dockerignore
+docker/Dockerfile.before*
+openapi.yaml
+laravel-openapi.yaml
+README.md
+*.md
+.phpunit.result.cache

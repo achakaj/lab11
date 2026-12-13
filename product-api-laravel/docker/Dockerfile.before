@@ -1,0 +1,14 @@
+# Exercice 3, version "avant" : image naive a un seul etage, gardee pour comparer
+# les tailles (docker build -f docker/Dockerfile.before -t lab11/product-api-laravel:before .)
+# Defauts volontaires : outils de build dans l'image, dependances de dev,
+# tests, cache Composer et fichiers inutiles conserves. Ne pas utiliser en production.
+FROM php:8.3-fpm-alpine
+RUN apk add --no-cache git unzip \
+ && docker-php-ext-install pdo_mysql
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+WORKDIR /var/www
+COPY . .
+RUN composer install --no-interaction
+RUN chown -R www-data:www-data storage bootstrap/cache
+EXPOSE 9000
+CMD ["php-fpm", "-F"]
