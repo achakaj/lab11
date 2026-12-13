@@ -19,7 +19,7 @@ use OpenApi\Attributes as OA;
     description: 'Cle API passee dans Authorization, Bearer suivi de la valeur de API_KEY'
 )]
 #[OA\Tag(name: 'Products', description: 'Gestion des produits')]
-#[OA\Tag(name: 'Health')]
+#[OA\Tag(name: 'Health', description: 'Etat du service (public)')]
 abstract class Controller
 {
     //

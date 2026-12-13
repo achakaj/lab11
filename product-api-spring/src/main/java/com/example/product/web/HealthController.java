@@ -10,11 +10,11 @@ import java.util.Map;
 
 // Endpoint public utilise par le HEALTHCHECK Docker et par Postman
 @RestController
-@Tag(name = "Health")
+@Tag(name = "Health", description = "Etat du service (public)")
 public class HealthController {
 
     @GetMapping("/health")
-    @Operation(summary = "Etat de l'API", description = "Public, sans cle API")
+    @Operation(summary = "Etat de l'API", description = "Public, sans cle API", operationId = "health")
     @ApiResponse(responseCode = "200", description = "API disponible")
     public Map<String, String> health() {
         return Map.of("status", "UP");

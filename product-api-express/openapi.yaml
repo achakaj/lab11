@@ -15,6 +15,7 @@ tags:
   - name: Products
     description: Gestion des produits
   - name: Health
+    description: Etat du service (public)
 security:
   - bearerAuth: []
 paths:
@@ -23,6 +24,7 @@ paths:
       tags: [Health]
       summary: Etat de l'API
       description: Public, sans cle API
+      operationId: health
       security: []
       responses:
         "200":

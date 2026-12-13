@@ -10,6 +10,8 @@ servers:
 - url: http://localhost:8081
   description: docker
 tags:
+- name: Health
+  description: Etat du service (public)
 - name: Products
   description: Gestion des produits
 paths:

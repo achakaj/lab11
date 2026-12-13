@@ -285,3 +285,4 @@ tags:
     description: 'Gestion des produits'
   -
     name: Health
+    description: 'Etat du service (public)'
