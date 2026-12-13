@@ -1,0 +1,8 @@
+# secrets et fichiers locaux
+.env
+*.local.json
+postman/*docker-local*
+node_modules/
+# rapports Newman : seul l'exemple de reports/examples/ est versionne
+reports/*.html
+!reports/examples/
