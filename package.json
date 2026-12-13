@@ -1,0 +1,18 @@
+{
+  "name": "lab11-product-apis",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lab 11 : documentation, tests et conteneurisation de trois API produits",
+  "scripts": {
+    "test:api:spring": "node scripts/run-newman.js spring dev",
+    "test:api:express": "node scripts/run-newman.js express dev",
+    "test:api:laravel": "node scripts/run-newman.js laravel dev",
+    "test:api:all": "node scripts/run-newman.js all dev",
+    "test:api:docker": "node scripts/run-newman.js all docker"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "newman": "^6.2.3",
+    "newman-reporter-htmlextra": "^1.23.1"
+  }
+}

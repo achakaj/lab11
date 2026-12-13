@@ -8,7 +8,7 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "mocha --exit \"test/**/*.test.js\"",
-    "test:api": "newman run ../postman/Product_API_Express.postman_collection.json -e ../postman/dev.postman_environment.json --reporters cli,htmlextra --reporter-htmlextra-export ../reports/express-dev-report.html"
+    "test:api": "node ../scripts/run-newman.js express dev"
   },
   "engines": {
     "node": ">=18"
