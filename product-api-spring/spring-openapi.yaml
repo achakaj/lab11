@@ -1,0 +1,319 @@
+openapi: 3.1.0
+info:
+  title: Product API - Spring Boot
+  description: "API REST de gestion de produits (CRUD + PATCH du prix). Les routes\
+    \ /api/** demandent une cle API, /health est public."
+  version: "1.0"
+servers:
+- url: http://localhost:8080
+  description: dev
+- url: http://localhost:8081
+  description: docker
+tags:
+- name: Products
+  description: Gestion des produits
+paths:
+  /api/products/{id}:
+    get:
+      tags:
+      - Products
+      summary: Recuperer un produit par son id
+      operationId: findById
+      parameters:
+      - name: id
+        in: path
+        description: Id du produit
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "200":
+          description: Produit trouve
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: Produit inconnu
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Cle API absente ou invalide
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Error"
+      security:
+      - bearerAuth: []
+    put:
+      tags:
+      - Products
+      summary: Modifier un produit
+      operationId: update
+      parameters:
+      - name: id
+        in: path
+        description: Id du produit
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductInput"
+        required: true
+      responses:
+        "200":
+          description: Produit modifie
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Product"
+        "400":
+          description: Donnees invalides
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Produit inconnu
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Cle API absente ou invalide
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Error"
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - Products
+      summary: Supprimer un produit
+      operationId: delete
+      parameters:
+      - name: id
+        in: path
+        description: Id du produit
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "204":
+          description: Produit supprime
+        "404":
+          description: Produit inconnu
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Cle API absente ou invalide
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Error"
+      security:
+      - bearerAuth: []
+  /api/products:
+    get:
+      tags:
+      - Products
+      summary: Lister les produits
+      description: Renvoie un tableau JSON simple (pas de pagination)
+      operationId: findAll
+      responses:
+        "200":
+          description: Liste des produits
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+        "401":
+          description: Cle API absente ou invalide
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Error"
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - Products
+      summary: Creer un produit
+      operationId: create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductInput"
+        required: true
+      responses:
+        "201":
+          description: Produit cree
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Product"
+        "400":
+          description: Donnees invalides
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Cle API absente ou invalide
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Error"
+      security:
+      - bearerAuth: []
+  /api/products/{id}/price:
+    patch:
+      tags:
+      - Products
+      summary: Modifier uniquement le prix (exercice 1)
+      operationId: updatePrice
+      parameters:
+      - name: id
+        in: path
+        description: Id du produit
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PriceInput"
+        required: true
+      responses:
+        "200":
+          description: Prix modifie
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Product"
+        "400":
+          description: Prix invalide
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Produit inconnu
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Cle API absente ou invalide
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Error"
+      security:
+      - bearerAuth: []
+  /health:
+    get:
+      tags:
+      - Health
+      summary: Etat de l'API
+      description: "Public, sans cle API"
+      operationId: health
+      responses:
+        "200":
+          description: API disponible
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+components:
+  schemas:
+    ProductInput:
+      type: object
+      description: Donnees envoyees pour creer ou modifier un produit
+      properties:
+        name:
+          type: string
+          description: Nom du produit
+          example: Clavier mécanique
+          minLength: 1
+        price:
+          type: number
+          description: "Prix (2 decimales, >= 0)"
+          example: 79.99
+          minimum: 0
+      required:
+      - name
+      - price
+    Product:
+      type: object
+      description: Produit
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Identifiant
+          example: 1
+        name:
+          type: string
+          description: Nom du produit
+          example: Clavier mécanique
+        price:
+          type: number
+          description: Prix
+          example: 79.99
+    Error:
+      type: object
+      description: Erreur renvoyee par l'API
+      properties:
+        status:
+          type: integer
+          format: int32
+          example: 400
+        message:
+          type: string
+          example: Validation failed
+        errors:
+          type: object
+          additionalProperties:
+            type: string
+          description: Erreurs par champ
+          example:
+            name: name is required
+    PriceInput:
+      type: object
+      description: Nouveau prix d'un produit
+      properties:
+        price:
+          type: number
+          description: Nouveau prix (>= 0)
+          example: 69.9
+          minimum: 0
+      required:
+      - price
+  securitySchemes:
+    bearerAuth:
+      type: http
+      description: "Cle API passee dans Authorization: Bearer <API_KEY>"
+      scheme: bearer
