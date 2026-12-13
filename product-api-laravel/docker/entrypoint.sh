@@ -9,6 +9,8 @@ fi
 
 # attente de la base (max 60 s)
 i=0
+# le code PHP est volontairement entre apostrophes (pas d expansion shell)
+# shellcheck disable=SC2016
 until php -r '
   try {
     new PDO(

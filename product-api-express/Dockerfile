@@ -20,7 +20,7 @@ EXPOSE 3000
 
 # node:alpine n'a pas curl : on utilise wget de busybox
 HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=5 \
-  CMD wget -q -O /dev/null http://127.0.0.1:3000/health || exit 1
+  CMD ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/health"]
 
 # vrai point d'entree du projet (et pas src/index.js)
 CMD ["node", "server.js"]

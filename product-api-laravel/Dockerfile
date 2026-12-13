@@ -26,10 +26,14 @@ RUN composer install --no-dev --no-scripts --no-autoloader --no-interaction --pr
  && composer clear-cache
 # ensuite le code (tests, .git, node_modules... exclus par .dockerignore)
 COPY . .
+# exercice 3 : on retire tests, docker/, logs, les sources de swagger-ui (seul dist/ sert)
+# et les source maps / .md de vendor
 RUN composer dump-autoload --optimize --classmap-authoritative --no-dev \
  && php artisan package:discover --ansi \
  && php artisan l5-swagger:generate \
- && rm -rf tests docker storage/logs/*.log
+ && rm -rf tests docker storage/logs/*.log \
+ && find vendor/swagger-api/swagger-ui -mindepth 1 -maxdepth 1 ! -name dist -exec rm -rf {} + \
+ && find vendor -type f \( -name '*.map' -o -name '*.md' \) -delete
 
 # ---- Cible PHP-FPM ----
 FROM base AS app
@@ -41,7 +45,7 @@ USER www-data
 EXPOSE 9000
 # FPM ecoute seulement apres les migrations (voir entrypoint)
 HEALTHCHECK --interval=10s --timeout=3s --start-period=30s --retries=5 \
-  CMD php -r 'exit(@fsockopen("127.0.0.1", 9000) ? 0 : 1);'
+  CMD ["php", "-r", "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
 ENTRYPOINT ["entrypoint"]
 CMD ["php-fpm", "-F"]
 
@@ -55,4 +59,4 @@ COPY --from=vendor /var/www/public /var/www/public
 EXPOSE 80
 # nginx:alpine n'a pas curl : wget de busybox
 HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=5 \
-  CMD wget -q -O /dev/null http://127.0.0.1/health || exit 1
+  CMD ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1/health"]

@@ -34,7 +34,7 @@ COPY --from=build --chown=app:app /src/extracted/application/ ./
 USER app
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=3s --start-period=60s --retries=5 \
-  CMD wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1
+  CMD ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
 ENV SPRING_PROFILES_ACTIVE=prod
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "org.springframework.boot.loader.launch.JarLauncher"]
 
@@ -53,5 +53,5 @@ ENV SPRING_PROFILES_ACTIVE=prod
 EXPOSE 8080
 # alpine n'a pas curl : wget de busybox sur /health
 HEALTHCHECK --interval=10s --timeout=3s --start-period=60s --retries=5 \
-  CMD wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1
+  CMD ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "org.springframework.boot.loader.launch.JarLauncher"]
