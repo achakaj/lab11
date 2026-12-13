@@ -1,0 +1,287 @@
+openapi: 3.0.0
+info:
+  title: 'Product API - Laravel'
+  description: 'API REST de gestion de produits (CRUD + PATCH du prix). Les routes /api/** demandent une cle API, /health est public.'
+  version: '1.0'
+servers:
+  -
+    url: 'http://localhost:8000'
+    description: dev
+  -
+    url: 'http://localhost:8083'
+    description: docker
+paths:
+  /api/products:
+    get:
+      tags:
+        - Products
+      summary: 'Lister les produits'
+      description: 'Renvoie un tableau JSON simple (pas de pagination)'
+      operationId: listProducts
+      responses:
+        '200':
+          description: 'Liste des produits'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      security:
+        -
+          bearerAuth: []
+    post:
+      tags:
+        - Products
+      summary: 'Creer un produit'
+      operationId: createProduct
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+        required: true
+      responses:
+        '201':
+          description: 'Produit cree'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      security:
+        -
+          bearerAuth: []
+  '/api/products/{id}':
+    get:
+      tags:
+        - Products
+      summary: 'Recuperer un produit par son id'
+      operationId: getProduct
+      parameters:
+        -
+          $ref: '#/components/parameters/ProductId'
+      responses:
+        '200':
+          description: 'Produit trouve'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+        -
+          bearerAuth: []
+    put:
+      tags:
+        - Products
+      summary: 'Modifier un produit'
+      operationId: updateProduct
+      parameters:
+        -
+          $ref: '#/components/parameters/ProductId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+        required: true
+      responses:
+        '200':
+          description: 'Produit modifie'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+        -
+          bearerAuth: []
+    delete:
+      tags:
+        - Products
+      summary: 'Supprimer un produit'
+      operationId: deleteProduct
+      parameters:
+        -
+          $ref: '#/components/parameters/ProductId'
+      responses:
+        '204':
+          description: 'Produit supprime'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+        -
+          bearerAuth: []
+  '/api/products/{id}/price':
+    patch:
+      tags:
+        - Products
+      summary: 'Modifier uniquement le prix (exercice 1)'
+      operationId: updateProductPrice
+      parameters:
+        -
+          $ref: '#/components/parameters/ProductId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PriceInput'
+        required: true
+      responses:
+        '200':
+          description: 'Prix modifie'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+        -
+          bearerAuth: []
+  /health:
+    get:
+      tags:
+        - Health
+      summary: "Etat de l'API"
+      description: 'Public, sans cle API'
+      operationId: health
+      responses:
+        '200':
+          description: 'API disponible'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: UP
+      security: []
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 400
+        message:
+          type: string
+          example: 'Validation failed'
+        errors:
+          type: object
+          description: 'Erreurs par champ (uniquement pour la validation)'
+          additionalProperties:
+            type: string
+          example:
+            name: 'The name field is required.'
+      required:
+        - status
+        - message
+    PriceInput:
+      type: object
+      properties:
+        price:
+          type: number
+          format: double
+          minimum: 0
+          example: 69.9
+      required:
+        - price
+    ProductInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          example: 'Clavier mécanique'
+        price:
+          type: number
+          format: double
+          minimum: 0
+          example: 79.99
+      required:
+        - name
+        - price
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: 'Clavier mécanique'
+        price:
+          type: number
+          format: double
+          example: 79.99
+      required:
+        - id
+        - name
+        - price
+  responses:
+    BadRequest:
+      description: 'Donnees invalides'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: 'Produit inconnu'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: 'Cle API absente ou invalide'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  parameters:
+    ProductId:
+      name: id
+      in: path
+      description: 'Id du produit'
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+        example: 1
+  securitySchemes:
+    bearerAuth:
+      type: http
+      description: 'Cle API passee dans Authorization, Bearer suivi de la valeur de API_KEY'
+      scheme: bearer
+tags:
+  -
+    name: Products
+    description: 'Gestion des produits'
+  -
+    name: Health
