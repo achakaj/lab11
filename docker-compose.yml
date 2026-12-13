@@ -1,0 +1,130 @@
+# Lab 11 : les trois API produits + MySQL
+# Pas de cle "version" (obsolete avec Compose v2).
+# Les secrets viennent du fichier .env (voir .env.example), rien n'est en dur ici.
+name: lab11
+
+services:
+  # Base MySQL partagee, mais une base et un utilisateur par API.
+  # Aucun port publie sur l'hote (pas de conflit avec un MySQL local) ;
+  # pour y acceder : docker compose exec mysql mysql -uroot -p
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?definir MYSQL_ROOT_PASSWORD dans .env}
+      # lus par docker/mysql/init/02-users.sh
+      SPRING_DB_PASSWORD: ${SPRING_DB_PASSWORD:?definir SPRING_DB_PASSWORD}
+      EXPRESS_DB_PASSWORD: ${EXPRESS_DB_PASSWORD:?definir EXPRESS_DB_PASSWORD}
+      LARAVEL_DB_PASSWORD: ${LARAVEL_DB_PASSWORD:?definir LARAVEL_DB_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # scripts executes uniquement au premier demarrage (volume vide)
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    # vraie requete avec le mot de passe root sur 127.0.0.1 (TCP) :
+    # pendant l'initialisation MySQL n'ecoute pas en TCP, donc pas de "healthy" trop tot
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD -e 'SELECT 1' > /dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    networks:
+      - products-net
+
+  # API Spring Boot (port 8080 dans le conteneur, 8081 sur l'hote par defaut)
+  spring-api:
+    build: ./product-api-spring
+    image: lab11/product-api-spring:1.0
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/products_spring?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: spring_user
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DB_PASSWORD}
+      # Hibernate cree/maj la table products au demarrage
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      API_KEY: ${API_KEY:?definir API_KEY dans .env}
+    ports:
+      - "${SPRING_HOST_PORT:-8081}:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - products-net
+
+  # API Express (port 3000 dans le conteneur, 8082 sur l'hote par defaut)
+  express-api:
+    build: ./product-api-express
+    image: lab11/product-api-express:1.0
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: products_express
+      DB_USER: express_user
+      DB_PASSWORD: ${EXPRESS_DB_PASSWORD}
+      API_KEY: ${API_KEY}
+    ports:
+      - "${EXPRESS_HOST_PORT:-8082}:3000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - products-net
+
+  # Laravel, partie PHP-FPM : migrations au demarrage puis php-fpm (port 9000, non publie)
+  laravel-fpm:
+    build:
+      context: ./product-api-laravel
+      target: app
+    image: lab11/product-api-laravel:1.0
+    restart: unless-stopped
+    environment:
+      APP_NAME: product-api-laravel
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${LARAVEL_APP_KEY:?definir LARAVEL_APP_KEY dans .env}
+      APP_URL: http://localhost:${LARAVEL_HOST_PORT:-8083}
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: products_laravel
+      DB_USERNAME: laravel_user
+      DB_PASSWORD: ${LARAVEL_DB_PASSWORD}
+      SESSION_DRIVER: array
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      API_KEY: ${API_KEY}
+      L5_SWAGGER_CONST_HOST: http://localhost:${LARAVEL_HOST_PORT:-8083}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - products-net
+
+  # Laravel, partie Nginx : c'est elle qui est exposee (8083 sur l'hote par defaut)
+  laravel-api:
+    build:
+      context: ./product-api-laravel
+      target: nginx
+    image: lab11/product-api-laravel-nginx:1.0
+    restart: unless-stopped
+    environment:
+      # nom du service PHP-FPM utilise dans fastcgi_pass
+      PHP_FPM_HOST: laravel-fpm
+    ports:
+      - "${LARAVEL_HOST_PORT:-8083}:80"
+    depends_on:
+      laravel-fpm:
+        condition: service_healthy
+    networks:
+      - products-net
+
+networks:
+  products-net:
+    driver: bridge
+
+volumes:
+  mysql-data:
