@@ -27,12 +27,12 @@ return [
                 'swagger_ui_assets_path' => env('L5_SWAGGER_UI_ASSETS_PATH', 'vendor/swagger-api/swagger-ui/dist/'),
 
                 /*
-                 * File name of the generated json documentation file
+                 * File name of the json documentation file
                  */
                 'docs_json' => 'api-docs.json',
 
                 /*
-                 * File name of the generated YAML documentation file
+                 * File name of the YAML documentation file
                  */
                 'docs_yaml' => 'api-docs.yaml',
 
@@ -186,7 +186,7 @@ return [
             /**
              * analysis: defaults to a new \OpenApi\Analysis .
              *
-             * Deprecated: when set, the documentation is generated through \OpenApi\Generator
+             * Deprecated: when set, the documentation is built through \OpenApi\Generator
              * directly instead of \OpenApi\Builder. swagger-php 7 deprecates the generator,
              * and swagger-php 8 removes it.
              *
